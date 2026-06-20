@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA BANK - Users</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="bankSystem.css">
+  <script>
+    (function () {
+      if (localStorage.getItem('nova-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">NB</div>
+      <div class="sidebar-brand-text">
+        <div class="brand-main">NOVA BANK</div>
+        <div class="brand-sub">Your Trust, Our Commitment</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fa fa-house"></i> Dashboard</a>
+      <a href="clients.html" class="nav-item"><i class="fa fa-users"></i> Clients</a>
+      <a href="transactions.html" class="nav-item"><i class="fa fa-right-left"></i> Transactions</a>
+      <a href="users.html" class="nav-item active"><i class="fa fa-user"></i> Users</a>
+      <div class="nav-section-label">Tools</div>
+      <a href="currency.html" class="nav-item"><i class="fa fa-money-bill-transfer"></i> Currency Exchange</a>
+      <a href="reports.html" class="nav-item"><i class="fa fa-chart-line"></i> Reports</a>
+      <a href="settings.html" class="nav-item"><i class="fa fa-gear"></i> Settings</a>
+      <a href="profile.html" class="nav-item"><i class="fa fa-id-card"></i> Profile</a>
+      <a href="index.html" class="nav-item" id="logoutLink"><i class="fa fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar" id="sbAvatar">··</div>
+      <div class="sidebar-user-info">
+        <div class="user-name" id="sbName">Loading...</div>
+        <div class="user-role" id="sbRole">—</div>
+      </div>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-title">Us<span>ers</span></div>
+    <div class="topbar-search">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" id="searchBox" placeholder="Search users...">
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn"><i class="fa fa-bell"></i><span class="dot"></span></button>
+      <button class="topbar-btn"><i class="fa fa-envelope"></i></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h2>System Users</h2>
+        <p>Manage employees and their access permissions.</p>
+      </div>
+      <button class="btn btn-primary" id="addUserBtn"><i class="fa fa-plus"></i> Add User</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">All Users</div>
+          <span class="badge gold" id="userCount">0 users</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Full Name</th><th>Email</th><th>Role</th><th>Permissions</th></tr></thead>
+              <tbody id="usersBody">
+                <tr><td colspan="5" style="text-align:center;color:var(--gray-500);padding:24px">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="profile-card">
+          <div class="profile-avatar" id="pcAvatar">··</div>
+          <div class="profile-name" id="pcName">Loading...</div>
+          <div class="profile-role" id="pcRole">—</div>
+          <div class="profile-stats">
+            <div><div class="profile-stat-val" id="pcStaff">0</div><div class="profile-stat-label">Staff</div></div>
+            <div><div class="profile-stat-val" id="pcCustomers">0</div><div class="profile-stat-label">Customers</div></div>
+            <div><div class="profile-stat-val" id="pcAccounts">0</div><div class="profile-stat-label">Accounts</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Permissions</div></div>
+          <div class="card-body">
+            <div class="perm-grid">
+              <label class="perm-item checked"><input type="checkbox" checked><span>View</span></label>
+              <label class="perm-item checked"><input type="checkbox" checked><span>Create</span></label>
+              <label class="perm-item checked"><input type="checkbox" checked><span>Edit</span></label>
+              <label class="perm-item checked"><input type="checkbox" checked><span>Delete</span></label>
+              <label class="perm-item checked"><input type="checkbox" checked><span>Reports</span></label>
+              <label class="perm-item"><input type="checkbox"><span>Settings</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New System User</div>
+      <span class="modal-close" id="closeUserModal"><i class="fa fa-xmark"></i></span>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" style="margin-bottom:0">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-control" type="text" id="m_firstName" placeholder="First name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-control" type="text" id="m_lastName" placeholder="Last name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="form-control-icon">
+          <i class="fa fa-envelope"></i>
+          <input class="form-control" type="email" id="m_email" placeholder="employee@mail.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="form-control-icon">
+          <i class="fa fa-lock"></i>
+          <input class="form-control" type="password" id="m_password" placeholder="Minimum 6 characters">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:0">
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-control" id="m_role">
+            <option value="employee">Employee</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Permissions</label>
+          <select class="form-control" id="m_permLevel">
+            <option value="basic">Basic: View + Create (3)</option>
+            <option value="manager">Manager: View + Create + Manage Users (67)</option>
+            <option value="all">Super Admin: All permissions (-1)</option>
+            <option value="custom">Custom permissions</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="customPermBox" style="display:none">
+        <label class="form-label">Custom Permissions</label>
+        <div class="perm-grid">
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="1"><span>View (1)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="2"><span>Create (2)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="4"><span>Edit (4)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="8"><span>Delete (8)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="16"><span>Reports (16)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="32"><span>Settings (32)</span></label>
+          <label class="perm-item"><input type="checkbox" class="perm-check" value="64"><span>Manage Users (64)</span></label>
+        </div>
+        <div class="setting-sub" style="margin-top:6px">The selected numbers are added together and saved as one numeric permissions value.</div>
+      </div>
+      <div id="m_error" style="display:none;color:var(--red);font-size:13px;margin-top:6px;"></div>
+      <div id="m_success" style="display:none;color:var(--green);font-size:13px;margin-top:6px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="cancelUserBtn">Cancel</button>
+      <button class="btn btn-gold" id="saveUserBtn">Save User</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { guard, logout } from "./auth.js";
+  import { db, COL, ROLES, firebaseConfig } from "./firebase-config.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signOut as signOutSecondary } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { collection, getDocs, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const $ = id => document.getElementById(id);
+  const initials = (f, l, email='') => {
+    const a = ((f?.[0]||'') + (l?.[0]||'')).toUpperCase();
+    return a || (email?.[0] || 'U').toUpperCase();
+  };
+  const fullName = u => ((u.firstName || '') + ' ' + (u.lastName || '')).trim() || u.name || u.email || 'User';
+
+  function roleBadge(role) {
+    if (role === ROLES.ADMIN)    return '<span class="badge gold">Admin</span>';
+    if (role === ROLES.EMPLOYEE) return '<span class="badge info">Employee</span>';
+    return '<span class="badge inactive">' + (role || 'unknown') + '</span>';
+  }
+
+  const PERMS = {
+    VIEW: 1,
+    CREATE: 2,
+    EDIT: 4,
+    DELETE: 8,
+    REPORTS: 16,
+    SETTINGS: 32,
+    MANAGE_USERS: 64
+  };
+
+  function hasPermission(profile, perm) {
+    const p = Number(profile?.permissions ?? 0);
+    return p === -1 || (p >= perm && Math.floor(p / perm) % 2 === 1);
+  }
+
+  function canManageUsers(profile) {
+    return hasPermission(profile, PERMS.MANAGE_USERS);
+  }
+
+  function permissionsFromLevel(level) {
+    if (level === 'all') return -1;
+    if (level === 'manager') return PERMS.VIEW + PERMS.CREATE + PERMS.MANAGE_USERS; // 67
+    if (level === 'custom') {
+      return Array.from(document.querySelectorAll('.perm-check:checked'))
+        .reduce((sum, cb) => sum + Number(cb.value), 0);
+    }
+    return PERMS.VIEW + PERMS.CREATE; // 3
+  }
+
+  function permissionLabel(value) {
+    const p = Number(value ?? 0);
+    if (p === -1) return 'All (-1)';
+    const names = [];
+    if (Math.floor(p / PERMS.VIEW) % 2 === 1) names.push('View');
+    if (Math.floor(p / PERMS.CREATE) % 2 === 1) names.push('Create');
+    if (Math.floor(p / PERMS.EDIT) % 2 === 1) names.push('Edit');
+    if (Math.floor(p / PERMS.DELETE) % 2 === 1) names.push('Delete');
+    if (Math.floor(p / PERMS.REPORTS) % 2 === 1) names.push('Reports');
+    if (Math.floor(p / PERMS.SETTINGS) % 2 === 1) names.push('Settings');
+    if (Math.floor(p / PERMS.MANAGE_USERS) % 2 === 1) names.push('Manage Users');
+    return names.length ? names.join(', ') + ' (' + p + ')' : 'None (0)';
+  }
+
+  function syncPermissionUI() {
+    $('customPermBox').style.display = $('m_permLevel').value === 'custom' ? 'block' : 'none';
+  }
+
+  let currentUser = null;
+  let allUsers = [];
+  let secondaryApp = null;
+  let secondaryAuth = null;
+
+  guard([ROLES.ADMIN, ROLES.EMPLOYEE]).then(profile => {
+    if (!canManageUsers(profile)) { alert("You do not have permission to manage system users."); window.location.href = "dashboard.html"; return; }
+    currentUser = profile;
+    $('sbName').textContent = fullName(profile);
+    $('sbAvatar').textContent = initials(profile.firstName, profile.lastName, profile.email);
+    $('sbRole').textContent = profile.role === ROLES.ADMIN ? 'Admin' : 'Employee';
+    $('logoutLink').addEventListener('click', async e => {
+      e.preventDefault(); await logout(); window.location.href = 'index.html';
+    });
+
+    $('pcName').textContent = fullName(profile);
+    $('pcAvatar').textContent = initials(profile.firstName, profile.lastName, profile.email);
+    $('pcRole').textContent = profile.role === ROLES.ADMIN ? 'Administrator' : 'Employee';
+
+    $('searchBox').addEventListener('input', applyFilter);
+    $('addUserBtn').addEventListener('click', openUserModal);
+    $('closeUserModal').addEventListener('click', closeUserModal);
+    $('cancelUserBtn').addEventListener('click', closeUserModal);
+    $('saveUserBtn').addEventListener('click', saveUser);
+    $('m_permLevel').addEventListener('change', syncPermissionUI);
+    syncPermissionUI();
+
+    if (!canManageUsers(profile)) {
+      $('addUserBtn').style.display = 'none';
+    }
+
+    loadUsers();
+  });
+
+  function openUserModal() {
+    if (!canManageUsers(currentUser)) {
+      alert('You do not have permission to add system users.');
+      return;
+    }
+    $('m_error').style.display = 'none';
+    $('m_success').style.display = 'none';
+    $('userModal').classList.add('open');
+  }
+
+  function closeUserModal() {
+    $('userModal').classList.remove('open');
+  }
+
+  function getSecondaryAuth() {
+    if (!secondaryApp) {
+      secondaryApp = initializeApp(firebaseConfig, 'staffCreatorApp');
+      secondaryAuth = getAuth(secondaryApp);
+    }
+    return secondaryAuth;
+  }
+
+  async function saveUser() {
+    const err = $('m_error');
+    const ok = $('m_success');
+    err.style.display = 'none';
+    ok.style.display = 'none';
+
+    if (!canManageUsers(currentUser)) {
+      err.textContent = 'You do not have permission to add users.';
+      err.style.display = 'block';
+      return;
+    }
+
+    const firstName = $('m_firstName').value.trim();
+    const lastName = $('m_lastName').value.trim();
+    const email = $('m_email').value.trim().toLowerCase();
+    const password = $('m_password').value;
+    const role = $('m_role').value;
+    const permLevel = $('m_permLevel').value;
+
+    if (!firstName || !lastName || !email || !password) {
+      err.textContent = 'Please fill in first name, last name, email, and password.';
+      err.style.display = 'block';
+      return;
+    }
+    if (password.length < 6) {
+      err.textContent = 'Password must be at least 6 characters.';
+      err.style.display = 'block';
+      return;
+    }
+
+    $('saveUserBtn').disabled = true;
+    $('saveUserBtn').textContent = 'Saving...';
+
+    try {
+      const staffAuth = getSecondaryAuth();
+      const cred = await createUserWithEmailAndPassword(staffAuth, email, password);
+      const uid = cred.user.uid;
+
+      await setDoc(doc(db, COL.ADMINS, uid), {
+        uid,
+        firstName,
+        lastName,
+        email,
+        role,
+        status: 'active',
+        permissions: permissionsFromLevel(permLevel),
+        createdBy: currentUser.uid,
+        createdAt: serverTimestamp(),
+      });
+
+      await signOutSecondary(staffAuth).catch(() => {});
+
+      ['m_firstName','m_lastName','m_email','m_password'].forEach(id => $(id).value = '');
+      $('m_role').value = 'employee';
+      $('m_permLevel').value = 'basic';
+      document.querySelectorAll('.perm-check').forEach(cb => cb.checked = false);
+      syncPermissionUI();
+      ok.textContent = 'User created successfully.';
+      ok.style.display = 'block';
+      await loadUsers();
+      setTimeout(closeUserModal, 700);
+    } catch (e) {
+      err.textContent = e.message;
+      err.style.display = 'block';
+    } finally {
+      $('saveUserBtn').disabled = false;
+      $('saveUserBtn').textContent = 'Save User';
+    }
+  }
+
+  function applyFilter() {
+    const q = $('searchBox').value.trim().toLowerCase();
+    const list = !q ? allUsers : allUsers.filter(u =>
+      fullName(u).toLowerCase().includes(q) ||
+      (u.email||'').toLowerCase().includes(q) ||
+      (u.role||'').toLowerCase().includes(q));
+    render(list);
+  }
+
+  function render(users) {
+    const body = $('usersBody');
+    if (!users.length) {
+      body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--gray-500);padding:24px">No matching users.</td></tr>';
+      return;
+    }
+    body.innerHTML = users.map(u => {
+      const name = fullName(u);
+      return '<tr>' +
+        '<td><div class="client-cell"><span class="client-avatar">' + initials(u.firstName, u.lastName, u.email) + '</span>' +
+        '<div><div class="client-name">' + name + '</div>' +
+        '<div class="client-email">' + (u.email||'') + '</div></div></div></td>' +
+        '<td>' + name + '</td>' +
+        '<td class="acc-num">' + (u.email||'') + '</td>' +
+        '<td>' + roleBadge(u.role) + '</td>' +
+        '<td>' + permissionLabel(u.permissions) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  async function loadUsers() {
+    const body = $('usersBody');
+    try {
+      const [adminSnap, customerSnap, accSnap] = await Promise.all([
+        getDocs(collection(db, COL.ADMINS)),
+        getDocs(collection(db, COL.CUSTOMERS)),
+        getDocs(collection(db, COL.ACCOUNTS)),
+      ]);
+      allUsers = adminSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      $('userCount').textContent = allUsers.length + ' users';
+      $('pcStaff').textContent = allUsers.length;
+      $('pcCustomers').textContent = customerSnap.size;
+      $('pcAccounts').textContent = accSnap.size;
+
+      if (!allUsers.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--gray-500);padding:24px">No users found</td></tr>';
+        return;
+      }
+      applyFilter();
+    } catch (e) {
+      body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--red);padding:24px">Error: ' + e.message + '</td></tr>';
+    }
+  }
+</script>
+</body>
+</html>

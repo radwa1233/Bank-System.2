@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA BANK - Profile</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="bankSystem.css">
+  <script>
+    (function () {
+      if (localStorage.getItem('nova-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">NB</div>
+      <div class="sidebar-brand-text">
+        <div class="brand-main">NOVA BANK</div>
+        <div class="brand-sub">Your Trust, Our Commitment</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="staffNav">
+      <div class="nav-section-label">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fa fa-house"></i> Dashboard</a>
+      <a href="clients.html" class="nav-item"><i class="fa fa-users"></i> Clients</a>
+      <a href="transactions.html" class="nav-item"><i class="fa fa-right-left"></i> Transactions</a>
+      <a href="users.html" class="nav-item" id="usersNav"><i class="fa fa-user"></i> Users</a>
+      <div class="nav-section-label">Tools</div>
+      <a href="currency.html" class="nav-item"><i class="fa fa-money-bill-transfer"></i> Currency Exchange</a>
+      <a href="reports.html" class="nav-item" id="reportsNav"><i class="fa fa-chart-line"></i> Reports</a>
+      <a href="settings.html" class="nav-item" id="settingsNav"><i class="fa fa-gear"></i> Settings</a>
+      <a href="profile.html" class="nav-item active"><i class="fa fa-id-card"></i> Profile</a>
+      <a href="index.html" class="nav-item" id="logoutLink"><i class="fa fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <nav class="sidebar-nav" id="customerNav" style="display:none">
+      <div class="nav-section-label">My Banking</div>
+      <a href="my-account.html" class="nav-item"><i class="fa fa-wallet"></i> My Account</a>
+      <a href="profile.html" class="nav-item active"><i class="fa fa-id-card"></i> Profile</a>
+      <a href="index.html" class="nav-item" id="logoutLinkCustomer"><i class="fa fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar" id="sbAvatar">··</div>
+      <div class="sidebar-user-info">
+        <div class="user-name" id="sbName">Loading...</div>
+        <div class="user-role" id="sbRole">—</div>
+      </div>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-title">My <span>Profile</span></div>
+    <div class="topbar-actions">
+      <button class="topbar-btn"><i class="fa fa-bell"></i><span class="dot"></span></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h2>Profile</h2>
+        <p>View your role, contact details, and available permissions.</p>
+      </div>
+      <button class="btn btn-gold" id="saveProfileBtn"><i class="fa fa-floppy-disk"></i> Save Profile</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Account Details</div></div>
+        <div class="card-body">
+          <div class="grid-2" style="margin-bottom:0">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input class="form-control" id="firstName" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input class="form-control" id="lastName" type="text">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" id="email" type="email" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-control" id="phone" type="text" placeholder="Optional">
+          </div>
+          <div class="grid-2" style="margin-bottom:0">
+            <div class="form-group">
+              <label class="form-label">Role</label>
+              <input class="form-control" id="role" type="text" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <input class="form-control" id="status" type="text" readonly>
+            </div>
+          </div>
+          <div id="profileMsg" style="display:none;font-size:13px;margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Access Summary</div></div>
+        <div class="card-body">
+          <div class="profile-card" style="box-shadow:none;margin-bottom:18px">
+            <div class="profile-avatar" id="profileAvatar">··</div>
+            <div class="profile-name" id="profileName">Loading...</div>
+            <div class="profile-role" id="profileRole">—</div>
+          </div>
+          <div id="permissionWrap">
+            <div class="setting-label" style="margin-bottom:10px">Permissions</div>
+            <div class="perm-grid" id="permGrid"></div>
+            <div class="setting-sub" style="margin-top:10px" id="permHint"></div>
+          </div>
+          <div id="customerWrap" style="display:none">
+            <div class="setting-label">Customer Account</div>
+            <div class="setting-sub">Customers can view their linked bank accounts and transactions from My Account.</div>
+            <a href="my-account.html" class="btn btn-outline" style="margin-top:14px">Open My Account</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { guard, logout, PERMS, hasPermission } from "./auth.js";
+  import { db, COL, ROLES } from "./firebase-config.js";
+  import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const $ = id => document.getElementById(id);
+  const initials = (a,b) => ((a?.[0]||'') + (b?.[0]||'')).toUpperCase();
+  let me = null;
+
+  const permItems = [
+    ['VIEW', 'View', PERMS.VIEW],
+    ['CREATE', 'Create accounts/transactions', PERMS.CREATE],
+    ['EDIT', 'Edit', PERMS.EDIT],
+    ['DELETE', 'Delete', PERMS.DELETE],
+    ['REPORTS', 'Reports', PERMS.REPORTS],
+    ['SETTINGS', 'Settings', PERMS.SETTINGS],
+    ['MANAGE_USERS', 'Manage Users', PERMS.MANAGE_USERS],
+  ];
+
+  function msg(text, ok) {
+    const el = $('profileMsg');
+    el.textContent = text;
+    el.style.color = ok ? 'var(--green)' : 'var(--red)';
+    el.style.display = 'block';
+  }
+
+  function displayRole(profile) {
+    if (profile.role === ROLES.CUSTOMER) return 'Customer';
+    return profile.role === ROLES.ADMIN ? 'Admin' : 'Employee';
+  }
+
+  function renderPermissions(profile) {
+    const grid = $('permGrid');
+    if (profile.role === ROLES.CUSTOMER) {
+      $('permissionWrap').style.display = 'none';
+      $('customerWrap').style.display = 'block';
+      return;
+    }
+    if (Number(profile.permissions) === -1) {
+      grid.innerHTML = '<div class="perm-item checked"><i class="fa fa-crown"></i><span>Super Admin: all permissions</span></div>';
+      $('permHint').textContent = 'permissions = -1';
+      return;
+    }
+    grid.innerHTML = permItems.map(([key, label, bit]) => {
+      const allowed = hasPermission(profile, bit);
+      return `<div class="perm-item ${allowed ? 'checked' : ''}"><i class="fa ${allowed ? 'fa-check' : 'fa-xmark'}"></i><span>${label} (${bit})</span></div>`;
+    }).join('');
+    $('permHint').textContent = 'Stored permissions value: ' + Number(profile.permissions || 0);
+  }
+
+  guard().then(profile => {
+    me = profile;
+    const full = ((profile.firstName || '') + ' ' + (profile.lastName || '')).trim() || profile.email;
+    $('sbName').textContent = full;
+    $('sbAvatar').textContent = initials(profile.firstName, profile.lastName);
+    $('sbRole').textContent = displayRole(profile);
+    $('profileName').textContent = full;
+    $('profileAvatar').textContent = initials(profile.firstName, profile.lastName);
+    $('profileRole').textContent = displayRole(profile);
+
+    if (profile.role === ROLES.CUSTOMER) {
+      $('staffNav').style.display = 'none';
+      $('customerNav').style.display = 'block';
+    } else {
+      if (!hasPermission(profile, PERMS.MANAGE_USERS)) $('usersNav').style.display = 'none';
+      if (!hasPermission(profile, PERMS.REPORTS)) $('reportsNav').style.display = 'none';
+      if (!hasPermission(profile, PERMS.SETTINGS)) $('settingsNav').style.display = 'none';
+    }
+
+    ['logoutLink','logoutLinkCustomer'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener('click', async e => { e.preventDefault(); await logout(); window.location.href = 'index.html'; });
+    });
+
+    $('firstName').value = profile.firstName || '';
+    $('lastName').value = profile.lastName || '';
+    $('email').value = profile.email || '';
+    $('phone').value = profile.phone || '';
+    $('role').value = displayRole(profile);
+    $('status').value = profile.status || 'active';
+    renderPermissions(profile);
+  });
+
+  $('saveProfileBtn').addEventListener('click', async () => {
+    if (!me) return;
+    const firstName = $('firstName').value.trim();
+    const lastName = $('lastName').value.trim();
+    const phone = $('phone').value.trim();
+    if (!firstName) { msg('First name is required', false); return; }
+    try {
+      const col = me.role === ROLES.CUSTOMER ? COL.CUSTOMERS : COL.ADMINS;
+      await updateDoc(doc(db, col, me.uid), { firstName, lastName, phone });
+      msg('Profile saved successfully', true);
+      const full = (firstName + ' ' + lastName).trim();
+      $('sbName').textContent = full;
+      $('profileName').textContent = full;
+      $('sbAvatar').textContent = initials(firstName, lastName);
+      $('profileAvatar').textContent = initials(firstName, lastName);
+    } catch (e) {
+      msg(e.message || 'Could not save profile', false);
+    }
+  });
+</script>
+</body>
+</html>

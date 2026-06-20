@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function myAdminProfile() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isStaff() {
+      return isAdminProfile()
+        && myAdminProfile().role in ['admin', 'employee']
+        && myAdminProfile().status == 'active';
+    }
+
+    function perm() {
+      return isStaff() && myAdminProfile().permissions is int
+        ? myAdminProfile().permissions
+        : 0;
+    }
+
+    // Numeric bit permissions:
+    // -1 all, 1 view, 2 create, 4 edit, 8 delete, 16 reports, 32 settings, 64 manage users
+    function hasPerm(bit) {
+      return isStaff() && (perm() == -1 || perm() % (bit * 2) >= bit);
+    }
+
+    function canView() { return hasPerm(1); }
+    function canCreate() { return hasPerm(2); }
+    function canEdit() { return hasPerm(4); }
+    function canDelete() { return hasPerm(8); }
+    function canReports() { return hasPerm(16); }
+    function canSettings() { return hasPerm(32); }
+    function canManageAdmins() { return hasPerm(64); }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || canManageAdmins());
+      allow create: if signedIn()
+        && request.resource.data.role in ['admin', 'employee']
+        && (request.auth.uid == uid || canManageAdmins());
+      allow update, delete: if canManageAdmins();
+    }
+
+    match /customers/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || canView());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'customer';
+      allow update: if signedIn() && (request.auth.uid == uid || canEdit());
+      allow delete: if canDelete();
+    }
+
+    match /accounts/{id} {
+      allow read: if canView() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if canCreate();
+      allow update: if canEdit();
+      allow delete: if canDelete();
+    }
+
+    match /transactions/{id} {
+      allow read: if canView()
+        || (signedIn()
+          && (resource.data.fromOwnerUid == request.auth.uid
+            || resource.data.toOwnerUid == request.auth.uid));
+      allow create: if canCreate();
+      allow update, delete: if false;
+    }
+
+    match /currencies/{id} {
+      allow read: if signedIn();
+      allow write: if canSettings();
+    }
+  }
+}
